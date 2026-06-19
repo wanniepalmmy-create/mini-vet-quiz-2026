@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINI VET 2026 - Ultimate Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Mitr', sans-serif;
+            background: linear-gradient(-45deg, #e0f2fe, #f0fdf4, #fffbeb, #e0f2fe);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .slide-in {
+            animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        /* ลูกเล่นสัตว์ลอยแบบ Parallax จำลอง */
+        .floating-emoji {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 overflow-x-hidden">
+
+    <script>
+        let soundEnabled = true;
+        function playClickSound() {
+            if (!soundEnabled) return;
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(600, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.1);
+        }
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').innerText = soundEnabled ? "🔊เปิดเสียง" : "🔇ปิดเสียง";
+        }
+    </script>
+
+    <button id="sound-btn" onclick="toggleSound()" class="fixed top-4 right-4 bg-white/80 backdrop-blur px-3 py-1.5 rounded-full text-xs font-medium text-gray-600 shadow-sm cursor-pointer z-50">
+        🔊เปิดเสียง
+    </button>
+
+    <div class="w-full max-w-2xl">
+
+        <div id="hero-page" class="glass-card rounded-3xl p-8 text-center shadow-2xl border border-white relative overflow-hidden">
+            <div class="absolute top-10 left-10 text-4xl floating-emoji" style="animation-delay: 0s;">🐆</div>
+            <div class="absolute bottom-10 left-16 text-4xl floating-emoji" style="animation-delay: 1.5s;">🐱</div>
+            <div class="absolute top-16 right-12 text-4xl floating-emoji" style="animation-delay: 3s;">🦉</div>
+            <div class="absolute bottom-12 right-16 text-4xl floating-emoji" style="animation-delay: 4.5s;">🦦</div>
+
+            <div class="relative z-10 my-6">
+                <span class="bg-amber-400 text-amber-950 text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest shadow-sm">Official Project 2026</span>
+                <h1 class="text-4xl md:text-5xl font-black text-sky-600 mt-6 mb-3 tracking-tight leading-none">MINI VET 2026</h1>
+                <h2 class="text-xl md:text-2xl font-bold text-amber-500 tracking-wide uppercase mb-6">Ultimate Edition</h2>
+                <p class="text-gray-600 max-w-md mx-auto text-sm md:text-base leading-relaxed mb-10">
+                    ค้นหาตัวตนที่แท้จริงของคุณผ่านโมเดลวิเคราะห์ความฟิตและไลฟ์สไตล์แบบสัตวแพทย์ตัวจิ๋ว พร้อมระบบคำนวณบุคลิกภาพหลักและรองที่แม่นยำที่สุด
+                </p>
+                <button onclick="playClickSound(); startUltimateQuiz();" class="bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-xl px-12 py-5 rounded-2xl shadow-xl shadow-sky-200 transition-all transform hover:-translate-y-1 cursor-pointer">
+                    เริ่มค้นหาสัตว์ประจำตัว 🚀
+                </button>
+            </div>
+        </div>
+
+        <div id="quiz-page" class="hidden glass-card rounded-3xl p-6 md:p-8 shadow-2xl border border-white">
+            <div class="flex justify-between items-center mb-3">
+                <span id="quiz-progress-text" class="text-sky-600 font-bold text-sm">คำถามที่ 1/10</span>
+                <span id="quiz-remaining" class="text-xs text-gray-400 font-medium">เหลืออีก 9 ข้อ</span>
+            </div>
+            <div class="w-full bg-sky-100 h-2.5 rounded-full mb-8 overflow-hidden">
+                <div id="quiz-progress-bar" class="bg-gradient-to-r from-sky-400 to-blue-500 h-full transition-all duration-300" style="width: 10%;"></div>
+            </div>
+
+            <div id="question-box" class="slide-in">
+                <h3 id="question-title" class="text-lg md:text-xl font-bold text-gray-800 mb-8 leading-relaxed">โจทย์คำถามกำลังโหลด...</h3>
+                <div id="options-box" class="space-y-4">
+                    </div>
+            </div>
+        </div>
+
+        <div id="result-page" class="hidden space-y-6">
+            
+            <div id="capture-zone" class="glass-card rounded-3xl p-6 md:p-10 shadow-2xl border border-white text-center relative">
+                <span class="bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Your Personal Type</span>
+                <h1 id="res-animal-name" class="text-3xl md:text-4xl font-black text-sky-600 mt-4 mb-2">ชื่อสัตว์ทดสอบ</h1>
+                <p id="res-types" class="text-sm font-bold text-amber-500 uppercase tracking-widest mb-6">PRIMARY // SECONDARY</p>
+                
+                <div class="w-40 h-40 mx-auto bg-gradient-to-b from-sky-100 to-white rounded-full flex items-center justify-center text-7xl shadow-md border-4 border-white mb-6 relative">
+                    <span id="res-emoji">🐾</span>
+                    </div>
+
+                <div class="max-w-md mx-auto space-y-3 my-6 bg-white/50 p-4 rounded-2xl border border-white/60">
+                    <h4 class="text-xs font-bold text-gray-400 text-left uppercase tracking-wider">Fitness Metrics</h4>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-gray-600 mb-1"><span>ความเร็ว / คาร์ดิโอ</span><span id="stat-cardio">50%</span></div>
+                        <div class="w-full bg-gray-200 h-2 rounded-full overflow-hidden"><div id="bar-cardio" class="bg-sky-400 h-full" style="width: 50%"></div></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-gray-600 mb-1"><span>พละกำลัง / เวทเทรนนิ่ง</span><span id="stat-strength">50%</span></div>
+                        <div class="w-full bg-gray-200 h-2 rounded-full overflow-hidden"><div id="bar-strength" class="bg-amber-400 h-full" style="width: 50%"></div></div>
+                    </div>
+                </div>
+
+                <div class="text-left space-y-4 max-w-xl mx-auto">
+                    <div class="bg-white/80 rounded-2xl p-4 border border-sky-100/50">
+                        <h3 class="font-bold text-sky-700 text-sm md:text-base flex items-center"><span class="mr-2">📝</span> บทวิเคราะห์บุคลิกภาพและความฟิต</h3>
+                        <p id="res-desc" class="text-gray-600 text-xs md:text-sm mt-1.5 leading-relaxed">คำอธิบายยาวแบบจัดเต็ม...</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4">
+                            <h5 class="font-bold text-emerald-700 text-xs md:text-sm flex items-center">✨ จุดแข็งของคุณ</h5>
+                            <p id="res-strengths" class="text-gray-600 text-xs mt-1.5 leading-relaxed">จุดแข็ง...</p>
+                        </div>
+                        <div class="bg-rose-50/70 border border-rose-100 rounded-2xl p-4">
+                            <h5 class="font-bold text-rose-700 text-xs md:text-sm flex items-center">⚠️ จุดที่ควรพัฒนา</h5>
+                            <p id="res-weakness" class="text-gray-600 text-xs mt-1.5 leading-relaxed">จุดพัฒนา...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-4 border-t border-dashed border-gray-200 flex justify-between items-center text-left text-[10px] text-gray-400">
+                    <div>
+                        <p class="font-bold text-sky-500">MINI VET 2026</p>
+                        <p>Scan to test your personal animal</p>
+                    </div>
+                    <div class="w-10 h-10 bg-gray-100 border border-gray-300 rounded flex items-center justify-center font-mono text-[8px] font-bold">QR CODE</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center items-center">
+                <button onclick="exportToPNG()" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-3.5 rounded-xl text-sm shadow-md transition-all cursor-pointer flex items-center justify-center">
+                    📸 บันทึกรูปภาพสำหรับลง IG Story
+                </button>
+                <button onclick="restartUltimateQuiz()" class="w-full sm:w-auto bg-white hover:bg-gray-50 text-gray-600 font-medium px-6 py-3.5 rounded-xl text-sm border border-gray-200 shadow-sm transition-all cursor-pointer">
+                    🔄 ทำแบบทดสอบอีกครั้ง
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ข้อมูลชุดคำถาม 10 ข้อ (ใช้ชุดคำถามความฟิตที่สมบูรณ์)
+        const questions = [
+            { q: "เช้าวันหยุดสุดสัปดาห์ นาฬิกาปลุกดังตอน 6 โมงเช้า สิ่งแรกที่คุณจะทำคือ?", opts: [{t:"เด้งตัวออกจากเตียงทันที! ใส่รองเท้าวิ่งแล้วออกไปสูดอากาศบริสุทธิ์รับวันใหม่",v:"A"},{t:"บิดขี้เกียจซ้ายทีขวาที แล้วลุกขึ้นมาจิบกาแฟอุ่นๆ พร้อมทำสตรีทชิ่งเบาๆ",v:"B"},{t:"กดเลื่อนปลุกสิรออะไร... ขอซุกตัวในผ้าห่มต่ออีกสัก 2 ชั่วโมง",v:"C"},{t:"ลุกมาเช็กตารางงาน/ตารางเรียนของสัปดาห์ถัดไปทันที พลังงานขับเคลื่อนด้วยตารางที่เป๊ะ",v:"D"}] },
+            { q: "เวลาไปออกกำลังกาย คุณชอบบรรยากาศแบบไหนที่สุด?", opts: [{t:"งานวิ่งมาราธอนที่มีคนเยอะๆ หรือคลาสเต้นคาร์ดิโอเปิดเพลงเสียงดัง พลังงานพลุ่งพล่าน",v:"A"},{t:"เข้ายิมยกเวทมุมเงียบๆ ค่อยๆ โฟกัสกล้ามเนื้อทีละส่วน หรือฝึกโยคะที่เน้นสมาธิ",v:"B"},{t:"ออกกำลังกายหรอ? แค่เดินขึ้นบันไดรถไฟฟ้า หรือเดินช้อปปิ้งในห้างก็คาร์ดิโอแล้วนะ",v:"C"},{t:"จัดตารางเล่นแบบ Crossfit หรือ HIIT ท้าทายขีดจำกัดของตัวเองตามแผน",v:"D"}] },
+            { q: "ถ้าต้องเลือกอาหารเพื่อสุขภาพ 1 มื้อ คุณจะเลือกเมนูไหน?", opts: [{t:"อกไก่นุ่ม ข้าวกล้อง และบลอกโคลีต้ม เมนูมาตรฐานของคนรักกล้ามเนื้อ",v:"A"},{t:"สลัดผักไฮโดรโปรนิกส์หลากสี ใส่ถั่ว ธัญพืช และน้ำสลัดอโวคาโด",v:"B"},{t:"ชาบูหมูสไลด์ เน้นผักและเนื้อไม่ติดมัน กินแล้วมีความสุข สุขภาพจิตดีคือความฟิต",v:"C"},{t:"อาหารเสริมโปรตีนเชค หรือสมูทตี้ที่คำนวณแคลอรีมาแล้วอย่างแม่นยำ รวดเร็ว",v:"D"}] },
+            { q: "เวลาที่คุณรู้สึกเครียดหรือเหนื่อยล้าจากงาน วิธีรีชาร์จพลังของคุณคือ?", opts: [{t:"ไปวิ่งให้เหงื่อท่วมๆ หรือต่อยกระสอบทราย ปลดปล่อยพลังงานลบออกไปทางเหงื่อ",v:"A"},{t:"หนีไปอยู่กับธรรมชาติ เดินป่า สูดอากาศบริสุทธิ์ หรือนอนแช่น้ำอุ่นให้ร่างกายฟื้นฟู",v:"B"},{t:"นอนดูซีรีส์ยาวๆ บนโซฟาพร้อมขนมขบเคี้ยว โดยไม่ขยับตัวไปไหน",v:"C"},{t:"ไปนวดสปา ขัดผิว หรือเข้าคลินิกกายภาพบำบัด จัดกระดูกให้ตรงเป๊ะตามหลักการแพทย์",v:"D"}] },
+            { q: "อุปกรณ์ออกกำลังกายชิ้นโปรด (หรือชิ้นที่คุณคิดว่าเข้ากับคุณที่สุด) คืออะไร?", opts: [{t:"รองเท้าวิ่งคู่ใจที่พร้อมจะพาคุณพุ่งทะยานไปข้างหน้าทุกเมื่อ",v:"A"},{t:"เสื่อโยคะ หรือยางยืดแรงต้าน ที่พกพกไปไหนก็ได้ ยืดหยุ่นสูง",v:"B"},{t:"หมอนอิงนุ่มๆ หรือเครื่องนวดคอบ่าไหล่ไฟฟ้า... ฟิตแบบผ่อนคลาย",v:"C"},{t:"สมาร์ตวอทช์ ที่คอยนับก้าว วัดอัตราการเต้นของหัวใจ และเก็บสถิติอย่างละเอียด",v:"D"}] },
+            { q: "ถ้าเพื่อนชวนไปทำกิจกรรมแอดเวนเจอร์ปีนผาจำลอง หรือเดินป่าขึ้นดอย คุณจะตอบว่า?", opts: [{t:"ไปสิ! จัดกระเป๋าเสร็จตั้งแต่อาทิตย์ที่แล้ว ชวนคนอื่นเพิ่มด้วยไหม?",v:"A"},{t:"น่าสนใจนะ ถือเป็นการเปลี่ยนบรรยากาศและฝึกความแข็งแรงของร่างกายด้วย",v:"B"},{t:"เอ่อ... ขอเป็นฝ่ายเตรียมเสบียงรอที่คาเฟ่ด้านล่าง หรือจองที่พักให้แทนได้ไหมจ๊ะ",v:"C"},{t:"ขอเช็กสภาพอากาศ เส้นทาง ความปลอดภัย และระดับความชันก่อนนะว่าร่างกายเราพร้อมไหม",v:"D"}] },
+            { q: "เวลาเดินขึ้นบันได 3-4 ชั้น คุณมีอาการอย่างไร?", opts: [{t:"วิ่งฉิ่วขึ้นไปถึงชั้นบนสุดแบบสบายๆ สปีดไม่มีตก ลมหายใจยังปกติ",v:"A"},{t:"เดินขึ้นได้เรื่อยๆ ตามจังหวะ มีหอบนิดหน่อยพอเป็นพิธี แต่หัวใจไม่เต้นแรงเกินไป",v:"B"},{t:"แค่เห็นบันไดก็ท้อใจแล้ว ขึ้นไปถึงชั้น 2 ก็ต้องหยุดยืนหอบ แขนขาอ่อนแรงเหมือนจะวูบ",v:"C"},{t:"เดินขึ้นแบบสม่ำเสมอ พร้อมแอบนับก้าวและคำนวณในใจว่าเผาผลาญไปกี่กิโลแคลอรี",v:"D"}] },
+            { q: "เป้าหมายเรื่องสุขภาพและความฟิตของคุณในระยะยาวคืออะไร?", opts: [{t:"มีร่างกายที่แข็งแกร่ง มีกล้ามเนื้อสวยงาม วิ่งมาราธอนจบ หรือชนะการแข่งขัน",v:"A"},{t:"ร่างกายสมดุล ยืดหยุ่นดี ไม่ปวดหลัง ไม่เป็นออฟฟิศซินโดรม และมีจิตใจที่สงบ",v:"B"},{t:"ขอแค่ไม่เจ็บป่วยบ่อยๆ กินอิ่ม นอนหลับ ใช้ชีวิตสโลว์ไลฟ์ได้อย่างมีความสุขก็พอแล้ว", type: "C" },{t:"มีการตรวจสุขภาพที่ผลแล็บออกมา 'สมบูรณ์แบบ' ทุกค่าอยู่ในเกณฑ์มาตรฐานเป๊ะๆ",v:"D"}] },
+            { q: "ทัศนคติของคุณต่อคำว่า 'No Pain, No Gain' เป็นอย่างไร?", opts: [{t:"จริงที่สุด! ถ้าเหงื่อไม่ท่วม กล้ามเนื้อไม่ล้า แสดงว่ายังพยายามไม่พอ!",v:"A"},{t:"เห็นด้วยครึ่งหนึ่ง แต่ต้องฟังเสียงร่างกายตัวเองด้วย ความพอดีคือสิ่งสำคัญ",v:"B"},{t:"No Pain, No Gain... งั้นขอ No Gain ดีกว่า ถ้าร่างกายต้องเจ็บปวดขนาดนั้น",v:"C"},{t:"ต้องเจ็บปวดอย่างมีหลักการ มีตารางซ่อมแซมร่างกายที่ชัดเจนถึงจะถูก",v:"D"}] },
+            { q: "สไตล์การดื่มน้ำของคุณในแต่ละวันเป็นแบบไหน?", opts: [{t:"พกกระบอกน้ำยักษ์ 2 ลิตรติดตัว ดื่มตลอดเวลา กระฉับกระเฉง ร่างกายไม่เคยขาดน้ำ",v:"A"},{t:"จิบน้ำเปล่า หรือน้ำชาสมุนไพรอุ่นๆ เรื่อยๆ ทั้งวัน เพื่อรักษาความชุ่มชื้นแบบละมุน",v:"B"},{t:"ลืมดื่มน้ำบ่อยมาก มารู้ตัวอีกทีคือคอแห้งผาก หรือต้องเป็นน้ำหวาน/ชานมถึงจะสดชื่น",v:"C"},{t:"ดื่มน้ำตามเวลากำหนด มีแอปพลิเคชันเตือนให้ดื่มน้ำทุกๆ 1 ชั่วโมงเพื่อให้ได้ปริมาณที่พอดี",v:"D"}] }
+        ];
+
+        // ฐานข้อมูลสัตว์ 10 ตัวพร้อมวิเคราะห์ลึกระดับ Ultimate
+        const animals = {
+            A: { name: "เสือชีตาห์เท้าไฟ", emoji: "🐆", title: "The High-Energy Sprinter", desc: "คุณคือสุดยอดสายคาร์ดิโอ พลังงานล้นเหลือเหมือนเสือชีตาห์ที่มีสปีดต้นอันทรงพลัง ชอบความตื่นเต้นและท้าทายขีดจำกัดความเร็วของตนเอง", strength: "ตัดสินใจไว ตอบสนองรวดเร็ว ระบบเผาผลาญและคาร์ดิโอดีเยี่ยม", weakness: "หมดพลังงาน (Burnout) ได้ง่ายหากโหมหนักเกินไปโดยไม่มีช่วงพักผ่อน" },
+            AB: { name: "ม้าป่าจอมอึด", emoji: "🐎", title: "The Endurance Runner", desc: "ส่วนผสมที่ลงตัวระหว่างพลังขับเคลื่อนและวินัยที่สม่ำเสมอ คุณมีความอึด ถึก ทน วิ่งระยะไกลและทำตามแผนงานได้อย่างไม่ย่อท้อ", strength: "ความเพียรพยายามเป็นเลิศ มีโฟกัสระยะยาวที่ชัดเจนและมั่นคง", weakness: "ชอบกดดันตัวเองและเข้มงวดกับตารางมากเกินไปจนขาดความยืดหยุ่น" },
+            AD: { name: "หมีสีน้ำตาลจอมพลัง", emoji: "🐻", title: "The Strength Master", desc: "คุณคือสายสร้างกล้ามเนื้อและพละกำลัง ร่างกายแข็งแรงน่าเกรงขาม ทุ่มเทพลังงานร้อยเปอร์เซ็นต์เมื่อได้รับมอบหมายภารกิจ", strength: "พละกำลังทางกายภาพสูง ปกป้องดูแลผู้อื่นได้ดี มีความน่าเชื่อถือ", weakness: "ใช้เวลาฟื้นฟูร่างกายนาน และบางครั้งยึดติดกับวิธีการเดิมๆ" },
+            B: { name: "แมวเหมียวโยคะ", emoji: "🐱", title: "The Flexible Yogi", desc: "ความฟิตของคุณคือความสมดุลและยืดหยุ่น พริ้วไหวไปตามสถานการณ์ได้อย่างสง่างาม ไม่เน้นการหักโหมแต่เน้นความนุ่มนวล", strength: "ความยืดหยุ่นของร่างกายและจิตใจสูง ปรับตัวเก่ง มีโลกส่วนตัวที่สงบ", weakness: "เบื่อง่ายหากต้องทำกิจกรรมที่จำเจหรืออยู่ท่ามกลางคนเยอะๆ เป็นเวลานาน" },
+            AC: { name: "นากน้อยร่าเริง", emoji: "🦦", title: "The Active & Social Otter", desc: "การออกกำลังกายและใช้ชีวิตของคุณต้องคู่กับความสนุกสนานและมิตรภาพ รักการเข้าสังคม เติมพลังชีวิตด้วยเสียงหัวเราะ", strength: "อัธยาศัยดีเลิศ สร้างบรรยากาศเชิงบวกให้ทีม พลังงานเข้าสังคมสูง", weakness: "วอกแวกง่าย ขาดวินัยในการฝึกฝนคนเดียวอย่างต่อเนื่อง" },
+            D: { name: "นกฮูกเจ้าวางแผน", emoji: "🦉", title: "The Data-Driven Planner", desc: "สายวิทยาศาสตร์สุขภาพ ข้อมูล สถิติ และค่าตัวเลขต้องเป๊ะ วิเคราะห์ทุกอย่างผ่านสมาร์ตวอทช์และแผนการกินอย่างเป็นระบบ", strength: "วิเคราะห์เชิงลึกเก่ง ป้องกันการบาดเจ็บได้ดี มีการวางแผนที่สมบูรณ์แบบ", weakness: "คิดมากเกินไป (Overthinking) จนบางครั้งไม่ได้เริ่มต้นลงมือทำสักที" },
+            BC: { name: "โลมาเจ้าสำราญ", emoji: "🐬", title: "The Fluid Harmonizer", desc: "เน้นความสดชื่นและการออกกำลังกายที่ถนอมร่างกาย รักความสันติสุข สุขภาพจิตดีถือเป็นเป้าหมายสูงสุดของชีวิตคุณ", strength: "เห็นอกเห็นใจผู้อื่น มองโลกในแง่ดี จิตใจมั่นคงและไม่สร้างความเครียด", weakness: "หลีกเลี่ยงการแข่งขันหรือแรงกดดัน ทำให้บางครั้งไม่ถึงขีดศักยภาพสูงสุด" },
+            C: { name: "สลอธผู้รักสงบ", emoji: "🦥", title: "The Energy Saver", desc: "นิยามความฟิตของคุณคือการประหยัดและสะสมพลังงาน รักษาอายุขัยด้วยความใจเย็นและการนอนหลับพักผ่อนอย่างเต็มอิ่ม", strength: "ใจเย็นมาก เป็นผู้ฟังที่ดีเยี่ยม ไม่ค่อยตื่นตระหนกกับเรื่องรอบตัว", weakness: "เฉื่อยชา เริ่มต้นสิ่งใหม่ได้ยาก และตอบสนองต่อเรื่องด่วนค่อนข้างช้า" },
+            BD: { name: "คลีโอพัตรากาเซลล์", emoji: "Deer", title: "The Elegant Aesthetic", desc: "ขับเคลื่อนความฟิตด้วยความสวยงาม บุคลิกภาพ และโภชนาการที่คัดสรรมาอย่างพิถีพิถัน ทุกการเคลื่อนไหวต้องสง่างามและมีคลาส", strength: "ดูแลภาพลักษณ์และอาหารการกินได้ดีเยี่ยม มีรสนิยมและเสน่ห์ดึงดูดใจ", weakness: "ยึดติดกับรูปลักษณ์ภายนอก และอาจกังวลกับความไม่สมบูรณ์แบบง่ายเกินไป" },
+            DEFAULT: { name: "สุนัขโกลเดนผู้ซื่อสัตย์", emoji: "🦮", title: "The Consistent Companion", desc: "ความฟิตสไตล์รูทีน ทำสม่ำเสมอเป็นกิจวัตร ไม่โลดโผนแต่ไม่เคยขาด เป็นเพื่อนร่วมทางที่ดีที่สุดของทุกคนในยิม", strength: "ความสม่ำเสมอเป็นเลิศ จริงใจ ซื่อสัตย์ และพร้อมสนับสนุนผู้อื่น", weakness: "ปฏิเสธคนไม่เป็น มักเอาความต้องการของคนอื่นขึ้นก่อนตัวเอง" }
+        };
+
+        let currentIdx = 0;
+        let answers = [];
+
+        function startUltimateQuiz() {
+            document.getElementById('hero-page').classList.add('hidden');
+            document.getElementById('quiz-page').classList.remove('hidden');
+            currentIdx = 0;
+            answers = [];
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const qData = questions[currentIdx];
+            document.getElementById('quiz-progress-text').innerText = `คำถามที่ ${currentIdx + 1}/${questions.length}`;
+            document.getElementById('quiz-remaining').innerText = `เหลืออีก ${questions.length - (currentIdx + 1)} ข้อ`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentIdx + 1) / questions.length) * 100}%`;
+            document.getElementById('question-title').innerText = qData.q;
+
+            const optBox = document.getElementById('options-box');
+            optBox.innerHTML = '';
+
+            // เจนปุ่มตัวเลือกแบบ Glassmorphism นุ่มๆ
+            qData.opts.forEach(o => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left bg-white/60 hover:bg-white text-gray-700 font-medium p-4 rounded-2xl border border-white/80 shadow-sm transition-all transform hover:scale-[1.01] cursor-pointer flex items-center text-sm md:text-base";
+                btn.innerHTML = `<span class="bg-sky-500 text-white font-bold rounded-xl w-7 h-7 flex items-center justify-center mr-3 shrink-0 text-xs">${o.v}</span> <span>${o.t}</span>`;
+                btn.onclick = () => nextQuestion(o.v);
+                optBox.appendChild(button = btn);
+            });
+        }
+
+        function nextQuestion(val) {
+            playClickSound();
+            answers.push(val);
+            currentIdx++;
+
+            if (currentIdx < questions.length) {
+                const box = document.getElementById('question-box');
+                box.classList.remove('slide-in');
+                void box.offsetWidth; 
+                box.classList.add('slide-in');
+                showQuestion();
+            } else {
+                calculateUltimateResult();
+            }
+        }
+
+        // 🧠 ระบบลอจิกขั้นก้าวหน้าเพื่อแยกแยะกลุ่มคะแนนหลักและคะแนนรอง
+        function calculateUltimateResult() {
+            document.getElementById('quiz-page').classList.add('hidden');
+            document.getElementById('result-page').classList.remove('hidden');
+
+            const counts = { A: 0, B: 0, C: 0, D: 0 };
+            answers.forEach(a => counts[a]++);
+
+            // คำนวณเปอร์เซ็นต์สำหรับนำไปแสดงผลบนแท่งกราฟสถิติความฟิต
+            const total = answers.length;
+            const cardioPct = Math.round(((counts.A + counts.B) / (total * 1.5)) * 100);
+            const strengthPct = Math.round(((counts.A + counts.D) / (total * 1.5)) * 100);
+
+            document.getElementById('stat-cardio').innerText = `${cardioPct}%`;
+            document.getElementById('bar-cardio').style.width = `${cardioPct}%`;
+            document.getElementById('stat-strength').innerText = `${strengthPct}%`;
+            document.getElementById('bar-strength').style.width = `${strengthPct}%`;
+
+            // เรียงลำดับสายที่ได้คะแนนมากที่สุดเพื่อหา Primary และ Secondary
+            const sortedTypes = Object.keys(counts).sort((x, y) => counts[y] - counts[x]);
+            const primary = sortedTypes[0];
+            const secondary = sortedTypes[1];
+
+            let resultAnimal = animals.DEFAULT;
+            let typeLabel = "Balanced Type";
+
+            // Mapping ลอจิกผสม
+            if (counts[primary] >= 5) {
+                resultAnimal = animals[primary];
+                typeLabel = `${primary} - TYPE (PURE)`;
+            } else {
+                const combined = primary + secondary;
+                const reversed = secondary + primary;
+                if (animals[combined]) {
+                    resultAnimal = animals[combined];
+                    typeLabel = `${primary} + ${secondary} TYPE`;
+                } else if (animals[reversed]) {
+                    resultAnimal = animals[reversed];
+                    typeLabel = `${secondary} + ${primary} TYPE`;
+                } else {
+                    resultAnimal = animals[primary];
+                    typeLabel = `${primary} - DOMINANT`;
+                }
+            }
+
+            // แสดงผลลัพธ์ลงบนหน้าเว็บ
+            document.getElementById('res-animal-name').innerText = resultAnimal.name;
+            document.getElementById('res-types').innerText = `${resultAnimal.title} // ${typeLabel}`;
+            document.getElementById('res-emoji').innerText = resultAnimal.emoji;
+            document.getElementById('res-desc').innerText = resultAnimal.desc;
+            document.getElementById('res-strengths').innerText = resultAnimal.strength;
+            document.getElementById('res-weakness').innerText = resultAnimal.weakness;
+
+            // 🎉 ยิงพลุกระดาษฉลองความฟิตระดับ Ultimate!
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+            }
+        }
+
+        // 📸 ฟังก์ชันแคปเจอร์รูปภาพเขตการ์ดผลลัพธ์เป็นไฟล์ PNG ลงเครื่อง
+        function exportToPNG() {
+            playClickSound();
+            const zone = document.getElementById('capture-zone');
+            
+            // ใช้ html2canvas บันทึกภาพแบบความละเอียดสูง (สเกล 2 เท่าเพื่อความคมชัด)
+            html2canvas(zone, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'MINI-VET-2026-Result.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+
+        function restartUltimateQuiz() {
+            playClickSound();
+            document.getElementById('result-page').classList.add('hidden');
+            document.getElementById('hero-page').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
